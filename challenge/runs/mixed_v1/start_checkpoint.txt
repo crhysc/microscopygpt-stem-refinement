@@ -1,0 +1,1 @@
+/data/ccamp104/repositories/christmas-microscopy-challenge/data/runs/first_proposal/outputs/checkpoint-1578

@@ -1,0 +1,15 @@
+torch==2.14.1
+torchvision==0.29.1
+transformers==4.57.1
+peft==0.15.2
+bitsandbytes==0.50.2
+accelerate==1.7.0
+trl==0.15.2
+unsloth_zoo==2025.10.9
+datasets==3.6.0
+huggingface_hub==0.36.2
+numpy==2.2.6
+scipy==1.15.3
+pillow==12.3.0
+pyarrow==25.0.1
+jarvis-tools==2026.6.12
