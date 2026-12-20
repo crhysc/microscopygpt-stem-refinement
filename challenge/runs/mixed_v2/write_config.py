@@ -1,5 +1,9 @@
 """Write config.json for the run mixed_v2. Usage: python write_config.py NUM_TRAIN START_ADAPTER [BATCH_SIZE] [EPOCHS]
 
+With the environment variable STEM_RUN_NAME=NAME the dataset data/datasets/NAME is used, the run folder is
+data/runs/NAME, and the file config_NAME.json is written (for example the run mixed_measured, which has the lattice
+measured from the image alone in its texts but no correction examples made from the model's own proposals).
+
 The run continues from the best weights so far (START_ADAPTER) on the dataset mixed_v2: first-proposal examples with the
 lattice measured from the image alone in the input (strategy C), the correction examples made from wrong copies of the
 labels with the measured lattice in the report, and correction examples made from the first proposals of adapters that
@@ -7,13 +11,15 @@ did not train on the same records (strategy B). There is no check inside the tra
 gets a fresh inference job (challenge/runs/mixed_v2/watch_checkpoints.sh).
 """
 import json
+import os
 import sys
 from pathlib import Path
 
 P = Path(__file__).resolve().parents[3]
 batch = int(sys.argv[3]) if len(sys.argv) > 3 else 8
+name = os.environ.get("STEM_RUN_NAME", "mixed_v2")
 config = {
-    "alpaca_dataset_path": str(P / "data/datasets/mixed_v2"),
+    "alpaca_dataset_path": str(P / "data/datasets" / name),
     "model_name": sys.argv[2],
     "load_in_4bit": True,
     "num_train": int(sys.argv[1]),
@@ -36,8 +42,8 @@ config = {
     "resume_from_checkpoint": True,
     "alpaca_prompt": "### Instruction:\n{}\n### Input:\n{}\n### Output:\n{}",
     "early_stopping": False,
-    "output_dir": str(P / "data/runs/mixed_v2/outputs"),
-    "model_save_path": str(P / "data/runs/mixed_v2/lora_model"),
+    "output_dir": str(P / "data/runs" / name / "outputs"),
+    "model_save_path": str(P / "data/runs" / name / "lora_model"),
     "csv_out": "trainer_test_structures.csv",
     "weight_decay": 0.0,
     "report_to": "none",
@@ -46,5 +52,6 @@ config = {
     "finetune_attention_modules": True,
     "finetune_mlp_modules": True,
 }
-(Path(__file__).parent / "config.json").write_text(json.dumps(config, indent=4))
-print("wrote config.json with num_train", config["num_train"], "batch size", batch, "starting from", sys.argv[2])
+target = "config.json" if name == "mixed_v2" else f"config_{name}.json"
+(Path(__file__).parent / target).write_text(json.dumps(config, indent=4))
+print("wrote", target, "with num_train", config["num_train"], "batch size", batch, "starting from", sys.argv[2])

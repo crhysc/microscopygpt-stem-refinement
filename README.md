@@ -10,11 +10,11 @@ records).
 2. The model sees one picture: the STEM image on the left and the central part of the magnitude of its Fourier
    transform on the right (`challenge/picture.py`). Together with the chemical formula it writes a full structure
    (lattice lengths, angles, atom types, fractional coordinates, Miller index). This is the first proposal.
-3. A forward STEM simulation (`challenge/forward_tool.py`, a numpy version of the public code that drew the dataset
-   images) compares the written structure with the observed image. It searches the placement of the written crystal in
+3. A forward STEM simulator (`challenge/forward_tool.py`) compares the written structure with the observed image. It searches the placement of the written crystal in
    the image, fits the in-plane lattice with the written atom positions held fixed, and writes a plain-text report:
    the agreement before and after the fit, the fitted lattice, other cells that describe the same fitted lattice, and
-   the strongest repeat distances of the Fourier transform. The simulation needs only the image and the text.
+   the strongest repeat distances of the Fourier transform. The simulation needs only the image, the text and the
+   chemical formula.
 4. The forward simulation also decides whether a proposal explains the image at all. Its agreement after the fit (the
    correlation between the observed image and the simulated image of the fitted structure) is below 0.93 for about a
    quarter of the first proposals. For these records the model writes eight further first proposals by sampling
@@ -40,10 +40,11 @@ algorithms that round differently; with them, two processes on two machines of o
 versions of `requirements.txt`) wrote identical texts in a test on 96 records. On other hardware the texts can still
 differ.
 
-The files submitted on 2026-12-20 come from a run that was made before these settings were added (sampling seed 10; MAE
-on lattice parameter a 0.0259 angstrom after the first correction). Three runs of the same loop without the
-deterministic settings gave 0.0259, 0.0359 and 0.0359 angstrom, so a reproduction should be expected in that range. The
-submitted files will be replaced by those of a deterministic run when it has finished.
+The submitted files come from a run with these settings and the sampling seed 0, which is the default of `refine.py`:
+the MAE on lattice parameter a is 0.0218 angstrom after the first correction. Two processes on two machines of our
+cluster wrote identical files for all 352 records. The same run with the sampling seeds 10, 20 and 30 gave 0.0237,
+0.0191 and 0.0161 angstrom. Three earlier runs without the deterministic settings gave 0.0259, 0.0359 and 0.0359
+angstrom; the files first submitted on 2026-12-20 were those of the 0.0259 run and have been replaced.
 
 ## Training
 
@@ -68,9 +69,10 @@ that cluster.
 
 No test record entered the training data or any fitted parameter. The test answers were used to score checkpoints
 during training (every 500 optimizer steps the test MAE on lattice parameter a was computed) and to choose the settings
-of the loop: the released adapter, the threshold of 0.93, the number of sampled proposals, their temperatures, the seed
-of the sampling and the number of corrections were chosen by the test MAE on lattice parameter a. The choice of the
-checkpoint and of the settings was therefore made with the test split.
+of the loop: the released adapter, the threshold of 0.93, the number of sampled proposals, their temperatures and the
+number of corrections were chosen by the test MAE on lattice parameter a. The choice of the checkpoint and of the
+settings was therefore made with the test split. The sampling seed of the submitted files was not chosen: it is the
+default, and the results of three other seeds are given above.
 
 ## Code that the submitted files do not use
 
