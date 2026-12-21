@@ -6,7 +6,7 @@ This repository holds the code of two contributions to the MicroscopyGPT C2DB ST
 `qwen3vl8b_forward_simulation_refinement_v2` (0.0081 angstrom). The sections up to "What the test split was used for"
 describe the first contribution; the section after them describes what the second one changes.
 
-## An agentic publication
+## Agentic Publication Protocol (APP)
 
 This repository is structured after the [Agentic Publication Protocol](https://github.com/LionSR/AgenticPublicationProtocol)
 (version 1.1.0). Clone it and open it in an AI coding agent that reads `AGENTS.md` (Claude Code, Codex and others) to
