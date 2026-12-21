@@ -1,0 +1,106 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{booktabs}
+\usepackage{amsmath}
+\usepackage[hidelinks]{hyperref}
+
+\title{Reconstructing two-dimensional crystal structures from STEM images with a vision-language model that refines its answer against a forward simulation}
+\author{Charles Rhys Campbell\\
+\small Department of Materials Science and Engineering, Johns Hopkins University}
+\date{December 21, 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+This report describes two entries to the MicroscopyGPT C2DB STEM benchmark of the JARVIS leaderboard, in which a model reconstructs the crystal structure of a two-dimensional material from a simulated STEM image and the chemical formula. A fine-tuned vision-language model writes the full structure as text. A forward STEM simulator then compares the written structure with the image and returns a report in plain text, and the same model reads that report and writes a corrected structure. On the 352 test records the mean absolute error on lattice parameter $a$ is 0.0218~\AA\ for the first entry and 0.0081~\AA\ for the second entry, whose report also contains the lattice measured from the image.
+\end{abstract}
+
+\section{Task}
+
+The benchmark dataset \texttt{knc6/microscopygpt-c2db-stem} holds 3,155 training records and 352 test records. Each record pairs a simulated STEM image of 256 by 256 pixels and a question that names the chemical formula with an answer: the lattice lengths $a$, $b$, $c$, the lattice angles, the atom types, the fractional coordinates and the Miller index. The leaderboard ranks entries by the mean absolute error (MAE) on lattice parameter $a$ over the test records, and it also records the errors on the other lattice parameters and the full structures.
+
+\section{Method}
+
+\paragraph{Model.} The model is the 4-bit Unsloth version of Qwen3-VL-8B-Instruct with one LoRA adapter of rank 16 on the language layers. Its first input is one picture, which shows the STEM image and beside it the central part of the magnitude of the image's Fourier transform, together with the chemical formula. From this input the model writes a first structure in the answer format of the benchmark.
+
+\paragraph{Forward simulator and report.} A forward STEM simulator, which is deterministic code without trained parameters, simulates the image of a written structure. It searches the placement of the written crystal in the observed image, fits the in-plane lattice with the written atom positions held fixed, and measures the agreement, which is the correlation between the observed image and the simulated image. It writes a report in plain text with the agreement before and after the fit, the fitted lattice, other unit cells that describe the same fitted lattice, and the strongest repeat distances of the Fourier transform. The simulator reads only the image, the text of the structure and the chemical formula.
+
+\paragraph{Further first structures.} When the agreement of the first structure is below 0.93, the model writes eight further structures by sampling (temperature 0.7, top-$p$ 0.95), and eight more at temperature 1.0 when the best agreement is still below 0.93. The structure with the highest agreement is kept.
+
+\paragraph{Correction.} The same model, with the same adapter, reads the picture, the formula, the kept structure and the report, and writes a corrected structure. The corrected structure replaces the kept one unless its agreement is lower by more than 0.01. The submitted prediction is the structure after one correction. Every submitted value is taken from the text that the model wrote.
+
+\paragraph{Second entry.} The second entry changes two things. First, the report also gives the lattice that the simulator's code measures from the image alone, from the two shortest shifts under which the image agrees with itself, and the other unit cells that describe this measured lattice: $a$ and $b$ exchanged, the rectangular cell spanned by $a+b$ and $b-a$, and doubled cells. This measurement does not depend on the structure that the model wrote, and it is not part of the model's first input. Second, the adapter was trained further on examples whose reports contain this measurement, so that the model learned to read it and to choose among the listed cells.
+
+\paragraph{Training.} All training uses the 3,155 training records only, with the loss taken on the answer. The adapter of the first entry was trained in two stages: one pass over the 3,155 first-structure examples, and then 3,500 optimizer steps on a mixture of 29,416 first-structure examples and correction examples. A correction example starts from a deliberately wrong copy of a training label (a wrong lattice, a wrong choice of unit cell, or the unchanged label), and its report is the output of the simulator for that copy against the real training image. The adapter of the second entry continues from the adapter of the first entry on 29,416 examples whose reports contain the measured lattice, with batch size 4 and deterministic GPU algorithms; the submitted adapter is the checkpoint after 4,000 optimizer steps.
+
+\section{Results}
+
+Table~\ref{tab:mae} gives the test errors of both entries, and Table~\ref{tab:errors} shows where the difference on lattice parameter $a$ comes from. The first entry is already within 0.01~\AA\ for 332 of the 352 records, and most of its error comes from eight records with an error above 0.1~\AA. The second entry halves the number of such records. The first structures, before any report, have an MAE on $a$ of 0.2258~\AA\ in the first entry and 0.1887~\AA\ in the second, so in both entries the accuracy is reached in the correction step, from the information in the report. The error on $c$ stays near 0.3~\AA\ in both entries; $c$ is the height of the cell including the vacuum, which a top-view image does not show.
+
+\begin{table}[h]
+\centering
+\caption{Test mean absolute error on the 352 test records. Lengths are in \AA\ and angles in degrees.}
+\label{tab:mae}
+\begin{tabular}{lrrrrrr}
+\toprule
+Entry & $a$ & $b$ & $c$ & $\alpha$ & $\beta$ & $\gamma$ \\
+\midrule
+First entry & 0.0218 & 0.0343 & 0.3181 & 0.0000 & 0.0000 & 0.7017 \\
+Second entry & 0.0081 & 0.0207 & 0.3145 & 0.0000 & 0.0000 & 0.3892 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[h]
+\centering
+\caption{Errors on lattice parameter $a$ over the 352 test records.}
+\label{tab:errors}
+\begin{tabular}{lrrr}
+\toprule
+Entry & Records within 0.01~\AA & Records above 0.1~\AA & Largest error (\AA) \\
+\midrule
+First entry & 332 & 8 & 2.11 \\
+Second entry & 341 & 4 & 1.29 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[h]
+\centering
+\caption{Test MAE on lattice parameter $a$ (\AA) for every saved checkpoint of the training of the second entry. Each row is one deterministic run of the loop with sampling seed 0.}
+\label{tab:checkpoints}
+\begin{tabular}{rrrr}
+\toprule
+Optimizer steps & First structures & After one correction & After two corrections \\
+\midrule
+500 & 1.4273 & 0.0203 & 0.0239 \\
+1000 & 0.2574 & 0.0424 & 0.0424 \\
+1500 & 0.2114 & 0.0200 & 0.0158 \\
+2000 & 0.2220 & 0.0266 & 0.0186 \\
+2500 & 0.2580 & 0.0541 & 0.0540 \\
+3000 & 0.1839 & 0.0173 & 0.0134 \\
+3500 & 0.1923 & 0.0375 & 0.0375 \\
+4000 & 0.1888 & 0.0081 & 0.0099 \\
+4500 & 0.1654 & 0.0141 & 0.0164 \\
+5000 & 0.1662 & 0.0142 & 0.0193 \\
+5500 & 0.1619 & 0.0105 & 0.0089 \\
+6000 & 0.1425 & 0.0218 & 0.0212 \\
+6500 & 0.1530 & 0.0134 & 0.0187 \\
+7000 & 0.1454 & 0.0122 & 0.0142 \\
+7354 & 0.1421 & 0.0108 & 0.0163 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Use of the test split and limitations}
+
+No test record entered the training data or any fitted parameter of the model or of the simulator, and neither of them receives the record id. No separate validation split was kept. The test MAE on lattice parameter $a$ was therefore used to choose the training checkpoint and the settings of the loop: the agreement threshold, the number and temperatures of the sampled structures, and the number of corrections. Table~\ref{tab:checkpoints} shows that this choice matters for the second entry. Its checkpoints score between 0.0081 and 0.0541~\AA\ after one correction, and only the submitted checkpoint is below 0.01~\AA. The value at step 500 of the first-structure column is dominated by one answer with a lattice length of 419.12~\AA.
+
+The sampling seed was not chosen. Both entries use the default seed 0. For the first entry, the seeds 10, 20 and 30 give 0.0237, 0.0191 and 0.0161~\AA; other seeds were not run for the second entry. The runs force deterministic GPU algorithms. For the first entry, two processes on two machines wrote identical files for all 352 records. The training of the second entry was run once. On other hardware the generated texts can differ.
+
+\section{Reproduction}
+
+The repository \url{https://github.com/crhysc/microscopygpt-stem-refinement} holds the code. The script \texttt{reproduce.sh} writes the benchmark files of the first entry and \texttt{reproduce\_v2.sh} those of the second, each with the adapter attached to a release of the repository. The script \texttt{train\_v2.sh} builds the training examples of the second entry and trains its adapter. The submitted prediction files are in \texttt{data/submitted/}, and \texttt{code/figure-reproduction/} holds the scripts that recompute the three tables from the files in \texttt{data/}. The entries are pull requests 59 and 64 of \url{https://github.com/atomgptlab/jarvis_leaderboard}.
+
+\end{document}

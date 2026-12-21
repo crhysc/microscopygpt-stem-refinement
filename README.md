@@ -6,6 +6,36 @@ This repository holds the code of two contributions to the MicroscopyGPT C2DB ST
 `qwen3vl8b_forward_simulation_refinement_v2` (0.0081 angstrom). The sections up to "What the test split was used for"
 describe the first contribution; the section after them describes what the second one changes.
 
+## An agentic publication
+
+This repository is structured after the [Agentic Publication Protocol](https://github.com/LionSR/AgenticPublicationProtocol)
+(version 1.1.0). Clone it and open it in an AI coding agent that reads `AGENTS.md` (Claude Code, Codex and others) to
+ask questions about the work, check the reported numbers and run the reproduction scripts.
+
+- The report is `paper/main.pdf` (source `paper/main.tex`).
+- `code/figure-reproduction/README.md` maps each table of the report to a script. The check
+  `python code/figure-reproduction/table1_table2_test_errors.py` recomputes the reported errors from the submitted
+  prediction files in `data/submitted/` in under a second, without a GPU.
+- `environment/README.md` describes the tested platform, the setup and the hardware needs, and `data/README.md`
+  the dataset, the adapters and the result files.
+- `LICENSE`: the code is under the MIT License, and the text and the result files are under CC BY 4.0.
+
+Status under the protocol: the repository is a candidate and not a verified publication. It has no validation
+manifest, the method's code stays in `challenge/` instead of `code/`, and the job scripts under `challenge/runs` are
+records of the runs on our cluster and contain that cluster's paths.
+
+To cite this work:
+
+```bibtex
+@misc{campbell2026stemrefinement,
+  title={Reconstructing two-dimensional crystal structures from STEM images with a vision-language model that refines its answer against a forward simulation},
+  author={Campbell, Charles Rhys},
+  year={2026},
+  howpublished={\url{https://github.com/crhysc/microscopygpt-stem-refinement}},
+  note={Version 2.1.0}
+}
+```
+
 ## The method
 
 1. The model is the 4-bit Unsloth version of Qwen3-VL-8B-Instruct with one LoRA adapter (rank 16, language layers).

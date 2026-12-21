@@ -3,7 +3,7 @@
 # Usage: bash train_v2.sh
 # The training continues from the adapter of the first contribution (release v1.0) on 29,416 examples made from the
 # 3,155 training records. It needs one GPU and about 32 CPU cores for building the data. On one NVIDIA GB10 the data
-# take about an hour and the training about 9 seconds per optimizer step; the released adapter is the checkpoint after
+# take about an hour and a half and the training about 9 seconds per optimizer step; the released adapter is the checkpoint after
 # 4,000 of the 7,354 steps (data/runs/mixed_report_measured/outputs/checkpoint-4000), reached after about 10 hours.
 # The learning rate falls linearly over all 7,354 steps, so the configuration must not be shortened to 4,000 steps.
 # Set STEM_SKIP_INSTALL=1 when the packages of requirements.txt are already installed, and STEM_ONLY_DATA=1 to stop

@@ -1,0 +1,38 @@
+This repository has two kinds of content, under two licenses.
+
+1. Code: every file under challenge/, code/ and experiments/, and the scripts reproduce.sh, reproduce_v2.sh and
+   train_v2.sh, are under the MIT License below.
+
+2. Text and results: the report in paper/, the files README.md, AGENTS.md, environment/README.md, data/README.md and
+   code/figure-reproduction/README.md, and the result files in data/ (the submitted prediction files and
+   checkpoint_scores.json) are under the Creative Commons Attribution 4.0 International License (CC BY 4.0).
+   The full text of that license is at https://creativecommons.org/licenses/by/4.0/legalcode
+
+Content that is not in this repository keeps its own terms: the benchmark dataset knc6/microscopygpt-c2db-stem, the
+base model Qwen3-VL-8B-Instruct and its 4-bit Unsloth version, and the trainer atomgptlab/atomgpt, which the scripts
+download. The adapter files attached to the releases of this repository are under CC BY 4.0, and their use also
+remains subject to the license of the base model.
+
+--------------------------------------------------------------------------------
+
+MIT License
+
+Copyright (c) 2026 Charles Rhys Campbell
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.

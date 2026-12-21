@@ -1,6 +1,11 @@
-data/
+data/*
+!data/README.md
+!data/submitted/
+!data/checkpoint_scores.json
 out/
 atomgpt/
 atomgpt_compiled_cache/
+.venv/
+code/figure-reproduction/generated/
 __pycache__/
 *.pyc
