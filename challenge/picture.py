@@ -1,6 +1,11 @@
 """The picture given to the model: the STEM image on the left and the central part of its Fourier transform on the right."""
+import os
+
 import numpy as np
 from PIL import Image
+
+# with STEM_EXACT_INPUT=1 the picture is the image of the dataset as it is, without the Fourier panel
+EXACT = os.environ.get("STEM_EXACT_INPUT", "0") == "1"
 
 _HANN = np.outer(np.hanning(256), np.hanning(256))
 
@@ -25,5 +30,7 @@ def fourier_panel(image):
 def build_picture(image):
     """RGB picture, 512 wide and 256 high, from a 256 by 256 uint8 STEM image."""
     image = np.asarray(image, np.uint8)
+    if EXACT:
+        return Image.fromarray(image).convert("RGB")
     both = np.concatenate([image, fourier_panel(image)], axis=1)
     return Image.fromarray(both).convert("RGB")

@@ -10,7 +10,7 @@
 # For another run name: sbatch --job-name=stem_NAME --output=.../data/runs/NAME/%x_%j.out --export=ALL,RUN_NAME=NAME,CONFIG=.../config_NAME.json train.sbatch
 set -uo pipefail
 export HF_HOME=/data/ccamp104/hf_cache HF_HUB_DISABLE_PROGRESS_BARS=1 TQDM_DISABLE=1 PYTHONUNBUFFERED=1
-export PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True STEM_MEASURED_LATTICE=1 STEM_CHECK_ROUNDS=0 STEM_CHECK_PROCESSES=2
+export PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True STEM_MEASURED_LATTICE=${STEM_MEASURED_LATTICE:-1} STEM_CHECK_ROUNDS=0 STEM_CHECK_PROCESSES=2
 P=/data/ccamp104/repositories/christmas-microscopy-challenge
 export PYTHONPATH=/data/ccamp104/repositories/atomgpt-experiment-3:/data/ccamp104/repositories/charbench/atombench:$P/challenge
 PY=/data/ccamp104/envs/atomgpt-arm-exp3/bin/python

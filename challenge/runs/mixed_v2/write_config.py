@@ -38,9 +38,10 @@ config = {
     "seed_val": 676767,
     "logging_steps": 25,
     "save_strategy": "steps",
-    "save_steps": 250,
+    "save_steps": int(os.environ.get("STEM_SAVE_STEPS", "250")),
     "resume_from_checkpoint": True,
-    "alpaca_prompt": "### Instruction:\n{}\n### Input:\n{}\n### Output:\n{}",
+    # with STEM_EXACT_INPUT=1 the text is the dataset question (and what is appended to it), a line break, and the answer
+    "alpaca_prompt": "{}{}\n{}" if os.environ.get("STEM_EXACT_INPUT") == "1" else "### Instruction:\n{}\n### Input:\n{}\n### Output:\n{}",
     "early_stopping": False,
     "output_dir": str(P / "data/runs" / name / "outputs"),
     "model_save_path": str(P / "data/runs" / name / "lora_model"),

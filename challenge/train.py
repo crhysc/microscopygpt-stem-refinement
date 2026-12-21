@@ -15,6 +15,9 @@ Usage: python train.py --config_name config.json     (the same options as the tr
 
 Environment variables: STEM_CHECK_ROUNDS (default 0), STEM_CHECK_BATCH (default 16), STEM_CHECK_PROCESSES (default 16),
 STEM_CHECK_SPLIT (default test).
+
+3. With STEM_DETERMINISTIC=1 the GPU libraries are asked for deterministic algorithms (vlm.make_deterministic), before the
+   model is loaded and again after it, so that two training runs with the same configuration take the same steps.
 """
 import os
 import time
@@ -119,4 +122,19 @@ iv.CcrmsdEarlyStopping = TestMaeEarlyStopping
 if __name__ == "__main__":
     # the tool's worker processes are started before the model is loaded, so that they stay small
     POOL = Pool(int(os.environ.get("STEM_CHECK_PROCESSES", "16")))
+    if os.environ.get("STEM_DETERMINISTIC") == "1":
+        import torch
+        import vlm
+        vlm.make_deterministic()
+        load_model = iv.get_model
+
+        def get_model_deterministic(*args, **kwargs):
+            result = load_model(*args, **kwargs)
+            vlm.make_deterministic()  # again, in case loading the model changed the settings
+            print("training with deterministic GPU algorithms: cudnn benchmark", torch.backends.cudnn.benchmark,
+                  "cudnn deterministic", torch.backends.cudnn.deterministic,
+                  "deterministic algorithms", torch.are_deterministic_algorithms_enabled(), flush=True)
+            return result
+
+        iv.get_model = get_model_deterministic
     iv.main()

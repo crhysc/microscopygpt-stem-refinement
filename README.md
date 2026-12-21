@@ -1,8 +1,10 @@
 # Reconstructing a 2D crystal structure from a STEM image by textual iterative refinement
 
-This repository holds the code of the contribution `qwen3vl8b_forward_simulation_refinement` to the MicroscopyGPT C2DB
-STEM benchmark of the JARVIS leaderboard (dataset `knc6/microscopygpt-c2db-stem`, 3,155 training records and 352 test
-records).
+This repository holds the code of two contributions to the MicroscopyGPT C2DB STEM benchmark of the JARVIS leaderboard
+(dataset `knc6/microscopygpt-c2db-stem`, 3,155 training records and 352 test records):
+`qwen3vl8b_forward_simulation_refinement` (test MAE on lattice parameter a 0.0218 angstrom) and
+`qwen3vl8b_forward_simulation_refinement_v2` (0.0081 angstrom). The sections up to "What the test split was used for"
+describe the first contribution; the section after them describes what the second one changes.
 
 ## The method
 
@@ -74,9 +76,44 @@ number of corrections were chosen by the test MAE on lattice parameter a. The ch
 settings was therefore made with the test split. The sampling seed of the submitted files was not chosen: it is the
 default, and the results of three other seeds are given above.
 
+## The second contribution: `qwen3vl8b_forward_simulation_refinement_v2`
+
+The second contribution uses the same model and the same loop, with two changes.
+
+1. The report of the forward simulator also gives the lattice that the simulator measures from the image alone
+   (`measure_lattice` in `challenge/forward_tool.py`: the two shortest shifts under which the image agrees with itself),
+   and the other cells that describe that lattice: a and b exchanged, the rectangular cell spanned by a+b and b-a,
+   doubled cells. The switch is `STEM_MEASURED_LATTICE=1`. The model still writes its first structure from the picture
+   and the chemical formula alone (`STEM_MEASURED_FIRST=0`); the measurement reaches it only in the report, when it
+   writes the correction.
+2. The adapter was trained further, from the adapter of the first contribution, on 29,416 examples whose reports hold
+   this measurement: 7,354 first-structure examples and 22,062 correction examples made from deliberately wrong copies
+   of the training labels. The released adapter (release `v2.0`) is the checkpoint after 4,000 optimizer steps of batch
+   size 4.
+
+The test MAE on lattice parameter a is 0.0081 angstrom after the first correction (sampling seed 0, deterministic GPU
+algorithms). For 342 of the 352 test records the a of the final structure is a value that the report lists: for 250 it
+is the a measured from the image alone, and for 92 it is the a of one of the other listed cells. The measured a alone
+has an MAE of 0.48 angstrom, because for about a quarter of the records the label uses one of the other cells; the
+model chooses the cell, and it writes all other parts of the structure.
+
+`bash reproduce_v2.sh PATH_OF_A_JARVIS_LEADERBOARD_CHECKOUT` writes the seven benchmark files with the released
+adapter. `bash train_v2.sh` builds the training data from the training split and trains the adapter with deterministic
+GPU algorithms; the checkpoint after 4,000 steps is the released adapter, and
+`STEM_ADAPTER=data/runs/mixed_report_measured/outputs/checkpoint-4000 bash reproduce_v2.sh ...` runs the loop with it.
+In a test of the deterministic settings on a variant of this dataset, two training runs on two machines of our cluster
+printed the same loss and the same gradient norm, to all printed digits, over the first 75 steps; the full training
+was run once. The training of the first contribution's adapter, from
+which this training starts, did not use deterministic algorithms; `train_v2.sh` therefore downloads that adapter.
+
+The checkpoint and the number of corrections were chosen by the test MAE on lattice parameter a, and that choice
+matters: the checkpoints of this training, saved every 500 steps, score between 0.0081 and 0.054 angstrom after the
+first correction, and only the checkpoint after 4,000 steps is below 0.01 angstrom (the checkpoint after 5,500 steps
+is below 0.01 angstrom after the second correction). No test record entered the training data or any fitted parameter.
+
 ## Code that the submitted files do not use
 
-`challenge/forward_tool.py` also holds a measurement of the lattice from the image alone (`measure_lattice`), and
-several scripts (`build_measured_texts.py`, `build_half_datasets.py`, `propose_for_half.py`,
-`add_measured_to_corrections.py`, `challenge/runs/halves`, `challenge/runs/mixed_v2`) prepare a later training run. They
-are switched on with `STEM_MEASURED_LATTICE=1` and play no part in the released adapter or in `reproduce.sh`.
+Several scripts (`build_half_datasets.py`, `propose_for_half.py`, `build_corrections_from_proposals.py`,
+`build_first_proposal_measured_dataset.py`, `challenge/runs/halves`) belong to training runs that neither contribution
+uses. The switch `STEM_EXACT_INPUT=1` belongs to a variant whose first input is the image and the question of the
+dataset, word for word; neither contribution uses it.

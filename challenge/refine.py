@@ -32,7 +32,7 @@ import numpy as np
 
 import forward_tool as ft
 from picture import build_picture
-from prompts import CORRECTION_INSTRUCTION, FIRST_INSTRUCTION, correction_input, first_input, formula_of, formula_sentence
+from prompts import CORRECTION_INSTRUCTION, FIRST_INSTRUCTION, MEASURED_FIRST, correction_input, first_input, formula_of, formula_sentence
 from score import score
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -70,7 +70,7 @@ def load_split(split, limit=None):
 
 def first_inputs(meta, images, pool):
     """The first-proposal input of every record (with the lattice measured from the image alone when the switch is on)."""
-    if not ft.MEASURED:
+    if not MEASURED_FIRST:
         return [first_input(r["question"]) for r in meta]
     texts = pool.map(ft.measured_text, [images[r["index"]] for r in meta], chunksize=4)
     return [first_input(r["question"], text) for r, text in zip(meta, texts)]
