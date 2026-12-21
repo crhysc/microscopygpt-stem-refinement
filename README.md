@@ -2,9 +2,14 @@
 
 This repository holds the code of two contributions to the MicroscopyGPT C2DB STEM benchmark of the JARVIS leaderboard
 (dataset `knc6/microscopygpt-c2db-stem`, 3,155 training records and 352 test records):
-`qwen3vl8b_forward_simulation_refinement` (test MAE on lattice parameter a 0.0218 angstrom) and
-`qwen3vl8b_forward_simulation_refinement_v2` (0.0081 angstrom). The sections up to "What the test split was used for"
-describe the first contribution; the section after them describes what the second one changes.
+
+| Pull request to `atomgptlab/jarvis_leaderboard` | Contribution | Test MAE on lattice parameter a | Tag of this repository |
+|---|---|---|---|
+| [Pull request 59](https://github.com/atomgptlab/jarvis_leaderboard/pull/59) | `qwen3vl8b_forward_simulation_refinement` | 0.0218 angstrom | `v1.1` |
+| [Pull request 64](https://github.com/atomgptlab/jarvis_leaderboard/pull/64) | `qwen3vl8b_forward_simulation_refinement_v2` | 0.0081 angstrom | `v2.0` |
+
+This README has one section for each pull request. The section on pull request 64 describes what it changes relative
+to pull request 59, so the section on pull request 59 is the place to read the method in full.
 
 ## Agentic Publication Protocol (APP)
 
@@ -36,7 +41,13 @@ To cite this work:
 }
 ```
 
-## The method
+## Pull request 59: `qwen3vl8b_forward_simulation_refinement`
+
+[Pull request 59](https://github.com/atomgptlab/jarvis_leaderboard/pull/59) is the first contribution. Its test MAE on
+lattice parameter a is 0.0218 angstrom, and its `run.sh` clones the tag `v1.1` of this repository and runs
+`reproduce.sh`.
+
+### The method
 
 1. The model is the 4-bit Unsloth version of Qwen3-VL-8B-Instruct with one LoRA adapter (rank 16, language layers).
 2. The model sees one picture: the STEM image on the left and the central part of the magnitude of its Fourier
@@ -60,7 +71,7 @@ To cite this work:
 6. The record id is never an input of the model or of the simulation. The simulation reads only the image, the text of
    the structure and the chemical formula of the question.
 
-## Reproducing the submitted files
+### Reproducing the submitted files
 
 `bash reproduce.sh PATH_OF_A_JARVIS_LEADERBOARD_CHECKOUT` installs the packages of `requirements.txt`, clones the
 trainer (`atomgptlab/atomgpt`, branch `experiment-3-vision`), downloads the dataset and the adapter (from the release
@@ -78,7 +89,7 @@ cluster wrote identical files for all 352 records. The same run with the samplin
 0.0191 and 0.0161 angstrom. Three earlier runs without the deterministic settings gave 0.0259, 0.0359 and 0.0359
 angstrom; the files first submitted on 2026-12-20 were those of the 0.0259 run and have been replaced.
 
-## Training
+### Training
 
 The adapter was trained on the training split only, in two stages, with `challenge/train.py` (the trainer of
 `atomgptlab/atomgpt` with the loss taken on the answer only).
@@ -97,7 +108,7 @@ The adapter was trained on the training split only, in two stages, with `challen
 The files under `challenge/runs` are the job scripts and configurations as they ran on our cluster, with the paths of
 that cluster.
 
-## What the test split was used for
+### What the test split was used for
 
 No test record entered the training data or any fitted parameter. The test answers were used to score checkpoints
 during training (every 500 optimizer steps the test MAE on lattice parameter a was computed) and to choose the settings
@@ -106,7 +117,13 @@ number of corrections were chosen by the test MAE on lattice parameter a. The ch
 settings was therefore made with the test split. The sampling seed of the submitted files was not chosen: it is the
 default, and the results of three other seeds are given above.
 
-## The second contribution: `qwen3vl8b_forward_simulation_refinement_v2`
+## Pull request 64: `qwen3vl8b_forward_simulation_refinement_v2`
+
+[Pull request 64](https://github.com/atomgptlab/jarvis_leaderboard/pull/64) is the second contribution. Its test MAE
+on lattice parameter a is 0.0081 angstrom, and its `run.sh` clones the tag `v2.0` of this repository and runs
+`reproduce_v2.sh`.
+
+### What is different from pull request 59
 
 The second contribution uses the same model and the same loop, with two changes.
 
@@ -127,8 +144,14 @@ is the a measured from the image alone, and for 92 it is the a of one of the oth
 has an MAE of 0.48 angstrom, because for about a quarter of the records the label uses one of the other cells; the
 model chooses the cell, and it writes all other parts of the structure.
 
+### Reproducing the submitted files
+
 `bash reproduce_v2.sh PATH_OF_A_JARVIS_LEADERBOARD_CHECKOUT` writes the seven benchmark files with the released
-adapter. `bash train_v2.sh` builds the training data from the training split and trains the adapter with deterministic
+adapter. It needs one GPU.
+
+### Training
+
+`bash train_v2.sh` builds the training data from the training split and trains the adapter with deterministic
 GPU algorithms; the checkpoint after 4,000 steps is the released adapter, and
 `STEM_ADAPTER=data/runs/mixed_report_measured/outputs/checkpoint-4000 bash reproduce_v2.sh ...` runs the loop with it.
 In a test of the deterministic settings on a variant of this dataset, two training runs on two machines of our cluster
@@ -136,12 +159,14 @@ printed the same loss and the same gradient norm, to all printed digits, over th
 was run once. The training of the first contribution's adapter, from
 which this training starts, did not use deterministic algorithms; `train_v2.sh` therefore downloads that adapter.
 
+### What the test split was used for
+
 The checkpoint and the number of corrections were chosen by the test MAE on lattice parameter a, and that choice
 matters: the checkpoints of this training, saved every 500 steps, score between 0.0081 and 0.054 angstrom after the
 first correction, and only the checkpoint after 4,000 steps is below 0.01 angstrom (the checkpoint after 5,500 steps
 is below 0.01 angstrom after the second correction). No test record entered the training data or any fitted parameter.
 
-## Code that the submitted files do not use
+## Code that neither pull request uses
 
 Several scripts (`build_half_datasets.py`, `propose_for_half.py`, `build_corrections_from_proposals.py`,
 `build_first_proposal_measured_dataset.py`, `challenge/runs/halves`) belong to training runs that neither contribution
