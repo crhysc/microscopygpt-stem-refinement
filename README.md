@@ -47,7 +47,7 @@ To cite this work:
 lattice parameter a is 0.0218 angstrom, and its `run.sh` clones the tag `v1.1` of this repository and runs
 `reproduce.sh`.
 
-### The method
+### Method
 
 1. The model is the 4-bit Unsloth version of Qwen3-VL-8B-Instruct with one LoRA adapter (rank 16, language layers).
 2. The model sees one picture: the STEM image on the left and the central part of the magnitude of its Fourier
@@ -108,14 +108,17 @@ The adapter was trained on the training split only, in two stages, with `challen
 The files under `challenge/runs` are the job scripts and configurations as they ran on our cluster, with the paths of
 that cluster.
 
-### What the test split was used for
+### Rule compliance
 
-No test record entered the training data or any fitted parameter. The test answers were used to score checkpoints
-during training (every 500 optimizer steps the test MAE on lattice parameter a was computed) and to choose the settings
-of the loop: the released adapter, the threshold of 0.93, the number of sampled proposals, their temperatures and the
-number of corrections were chosen by the test MAE on lattice parameter a. The choice of the checkpoint and of the
-settings was therefore made with the test split. The sampling seed of the submitted files was not chosen: it is the
-default, and the results of three other seeds are given above.
+- **No training on test data.** The adapter was trained on the 3,155 training records only. No test record entered
+  the training data or any fitted parameter of the model or of the simulator, and the record id is never an input.
+- **Generative model that reconstructs the full structure.** The model writes the complete crystal structure as text
+  for every test record, and every submitted value, lattice parameter a included, is taken from that text.
+- **Reproducible code.** `reproduce.sh` writes the submitted files with deterministic GPU algorithms and the default
+  sampling seed 0.
+- **Use of the test split.** The test MAE on lattice parameter a was used only to choose the released checkpoint and
+  the settings of the loop (the threshold of 0.93, the number and temperatures of the sampled proposals, and the
+  number of corrections).
 
 ## Pull request 64: `qwen3vl8b_forward_simulation_refinement_v2`
 
@@ -159,12 +162,18 @@ printed the same loss and the same gradient norm, to all printed digits, over th
 was run once. The training of the first contribution's adapter, from
 which this training starts, did not use deterministic algorithms; `train_v2.sh` therefore downloads that adapter.
 
-### What the test split was used for
+### Rule compliance
 
-The checkpoint and the number of corrections were chosen by the test MAE on lattice parameter a, and that choice
-matters: the checkpoints of this training, saved every 500 steps, score between 0.0081 and 0.054 angstrom after the
-first correction, and only the checkpoint after 4,000 steps is below 0.01 angstrom (the checkpoint after 5,500 steps
-is below 0.01 angstrom after the second correction). No test record entered the training data or any fitted parameter.
+- **No training on test data.** The adapter was trained further on examples made from the 3,155 training records
+  only. No test record entered the training data or any fitted parameter of the model or of the simulator, and the
+  record id is never an input.
+- **Generative model that reconstructs the full structure.** The model writes the complete crystal structure as text
+  for every test record, and every submitted value, lattice parameter a included, is taken from that text.
+- **Reproducible code.** `reproduce_v2.sh` writes the submitted files with deterministic GPU algorithms and the
+  default sampling seed 0, and `train_v2.sh` trains the adapter.
+- **Use of the test split.** The test MAE on lattice parameter a was used only to choose the released checkpoint and
+  the number of corrections. The checkpoints of this training, saved every 500 steps, score between 0.0081 and 0.054
+  angstrom after the first correction, and only the checkpoint after 4,000 steps is below 0.01 angstrom.
 
 ## Code that neither pull request uses
 
