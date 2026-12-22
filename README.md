@@ -11,6 +11,9 @@ This repository holds the code of two contributions to the MicroscopyGPT C2DB ST
 This README has one section for each pull request. The section on pull request 64 describes what it changes relative
 to pull request 59, so the section on pull request 59 is the place to read the method in full.
 
+## Results
+Results are summarized in `paper/main.pdf`.
+
 ## Agentic Publication Protocol (APP)
 
 This repository is structured after the [Agentic Publication Protocol](https://github.com/LionSR/AgenticPublicationProtocol)
